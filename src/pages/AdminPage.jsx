@@ -1349,6 +1349,42 @@ export default function AdminPage({
                     Tip: Open your shop in Google Maps → tap <strong>Share</strong> → copy link → paste here. If left blank, the storefront automatically searches using your English Address above.
                   </span>
                 </div>
+                <div className="form-field">
+                  <label>Store Timings / Opening Hours (English)</label>
+                  <input
+                    className="input"
+                    value={settingsDraft.hours_en || ''}
+                    onChange={(e) => setSettingsDraft({ ...settingsDraft, hours_en: e.target.value })}
+                    placeholder="Mon - Sat: 9:00 AM - 9:00 PM | Sun: 9:00 AM - 2:00 PM"
+                  />
+                </div>
+                <div className="form-field">
+                  <label>Store Timings / Opening Hours (Telugu)</label>
+                  <input
+                    className="input"
+                    value={settingsDraft.hours_te || ''}
+                    onChange={(e) => setSettingsDraft({ ...settingsDraft, hours_te: e.target.value })}
+                    placeholder="సోమ - శని: ఉదయం 9:00 - రాత్రి 9:00 | ఆది: ఉదయం 9:00 - మధ్యాహ్నం 2:00"
+                  />
+                </div>
+                <div className="form-field">
+                  <label>Footer / Contact Tagline (English)</label>
+                  <input
+                    className="input"
+                    value={settingsDraft.tagline_en || ''}
+                    onChange={(e) => setSettingsDraft({ ...settingsDraft, tagline_en: e.target.value })}
+                    placeholder="RCM Wonder World Quick — Transforming Lives with the Power of Values"
+                  />
+                </div>
+                <div className="form-field">
+                  <label>Footer / Contact Tagline (Telugu)</label>
+                  <input
+                    className="input"
+                    value={settingsDraft.tagline_te || ''}
+                    onChange={(e) => setSettingsDraft({ ...settingsDraft, tagline_te: e.target.value })}
+                    placeholder="ఆనందం | ఆరోగ్యం | ఆదాయం — అమ్మకాలు కాదు నమ్మకాలు"
+                  />
+                </div>
                 <div className="form-field full">
                   <label>Top Announcement Ribbon (English)</label>
                   <input className="input" value={settingsDraft.announcement_en} onChange={(e) => setSettingsDraft({ ...settingsDraft, announcement_en: e.target.value })} />
