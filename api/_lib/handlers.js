@@ -180,6 +180,31 @@ export async function handleHealth() {
       body: { ok: true, mode: 'local', databaseConnected: false, message: 'DATABASE_URL not set — running with bundled catalog.' },
     };
   }
+  const rawUrl = String(process.env.DATABASE_URL || '').trim();
+  if (/^jdbc:/i.test(rawUrl)) {
+    return {
+      status: 500,
+      body: {
+        ok: false,
+        mode: 'neon',
+        databaseConnected: false,
+        code: 'INVALID_URL_FORMAT',
+        error: 'DATABASE_URL starts with "jdbc:". Remove "jdbc:" so it starts with "postgresql://".',
+      },
+    };
+  }
+  if (!/^postgres(ql)?:\/\//i.test(rawUrl)) {
+    return {
+      status: 500,
+      body: {
+        ok: false,
+        mode: 'neon',
+        databaseConnected: false,
+        code: 'INVALID_URL_FORMAT',
+        error: 'DATABASE_URL must start with "postgresql://" (no surrounding quotes or spaces).',
+      },
+    };
+  }
   try {
     const sql = getSql();
     const rows = await sql`SELECT COUNT(*)::int AS count FROM products`;
@@ -187,10 +212,27 @@ export async function handleHealth() {
       status: 200,
       body: { ok: true, mode: 'neon', databaseConnected: true, productCount: rows[0]?.count ?? 0 },
     };
-  } catch {
+  } catch (err) {
+    const pgCode = err?.code || '';
+    const msg = String(err?.message || '').toLowerCase();
+    let code = 'DB_ERROR';
+    let hint = 'Check Vercel DATABASE_URL (pooled postgresql:// string) and ensure db/neon_setup.sql was run in Neon SQL Editor.';
+    if (pgCode === '42P01' || (msg.includes('relation') && msg.includes('does not exist'))) {
+      code = 'MISSING_TABLE';
+      hint = 'Connected to Neon, but table "products" does not exist yet. Run db/neon_setup.sql in Neon SQL Editor.';
+    } else if (pgCode === '28P01' || msg.includes('password authentication failed')) {
+      code = 'AUTH_FAILED';
+      hint = 'Neon rejected the username/password in DATABASE_URL. Copy the fresh pooled connection string from Neon Dashboard and redeploy.';
+    } else if (msg.includes('enotfound') || msg.includes('fetch failed')) {
+      code = 'NETWORK_ERROR';
+      hint = 'Could not reach the Neon host. Check that the hostname in DATABASE_URL is correct and Neon project is active.';
+    } else if (msg.includes('channel')) {
+      code = 'URL_PARAM_ERROR';
+      hint = 'Remove &channel_binding=require / &channelBinding=require from DATABASE_URL (keep ?sslmode=require) and redeploy.';
+    }
     return {
       status: 500,
-      body: { ok: false, mode: 'neon', databaseConnected: false, error: 'Database connectivity check failed.' },
+      body: { ok: false, mode: 'neon', databaseConnected: false, code, error: hint },
     };
   }
 }
