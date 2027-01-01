@@ -1,0 +1,122 @@
+[build]
+  command = "npm run build"
+  publish = "dist"
+  functions = "netlify/functions"
+
+[functions]
+  node_bundler = "esbuild"
+  included_files = ["api/_lib/**"]
+
+[[redirects]]
+  from = "/api/products/bulk"
+  to = "/.netlify/functions/products-bulk"
+  status = 200
+
+[[redirects]]
+  from = "/api/products/:id"
+  to = "/.netlify/functions/products?id=:id"
+  status = 200
+
+[[redirects]]
+  from = "/api/products"
+  to = "/.netlify/functions/products"
+  status = 200
+
+[[redirects]]
+  from = "/api/companies/:id"
+  to = "/.netlify/functions/companies?id=:id"
+  status = 200
+
+[[redirects]]
+  from = "/api/companies"
+  to = "/.netlify/functions/companies"
+  status = 200
+
+[[redirects]]
+  from = "/api/categories/:id"
+  to = "/.netlify/functions/categories?id=:id"
+  status = 200
+
+[[redirects]]
+  from = "/api/categories"
+  to = "/.netlify/functions/categories"
+  status = 200
+
+[[redirects]]
+  from = "/api/brands/:id"
+  to = "/.netlify/functions/brands?id=:id"
+  status = 200
+
+[[redirects]]
+  from = "/api/brands"
+  to = "/.netlify/functions/brands"
+  status = 200
+
+[[redirects]]
+  from = "/api/settings"
+  to = "/.netlify/functions/settings"
+  status = 200
+
+[[redirects]]
+  from = "/api/auth/login"
+  to = "/.netlify/functions/auth-login"
+  status = 200
+
+[[redirects]]
+  from = "/api/auth/logout"
+  to = "/.netlify/functions/auth-logout"
+  status = 200
+
+[[redirects]]
+  from = "/api/auth/me"
+  to = "/.netlify/functions/auth-me"
+  status = 200
+
+[[redirects]]
+  from = "/api/auth/setup"
+  to = "/.netlify/functions/auth-setup"
+  status = 200
+
+[[redirects]]
+  from = "/api/auth/profile/:id"
+  to = "/.netlify/functions/auth-profile?id=:id"
+  status = 200
+
+[[redirects]]
+  from = "/api/auth/profile"
+  to = "/.netlify/functions/auth-profile"
+  status = 200
+
+[[redirects]]
+  from = "/api/auth/password"
+  to = "/.netlify/functions/auth-password"
+  status = 200
+
+[[redirects]]
+  from = "/api/health"
+  to = "/.netlify/functions/health"
+  status = 200
+
+[[redirects]]
+  from = "/*"
+  to = "/index.html"
+  status = 200
+
+[[headers]]
+  for = "/*"
+  [headers.values]
+    X-Content-Type-Options = "nosniff"
+    X-Frame-Options = "DENY"
+    Referrer-Policy = "strict-origin-when-cross-origin"
+    Permissions-Policy = "camera=(), microphone=(), geolocation=()"
+    Strict-Transport-Security = "max-age=31536000; includeSubDomains"
+
+[[headers]]
+  for = "/images/*"
+  [headers.values]
+    Cache-Control = "public, max-age=31536000, immutable"
+
+[[headers]]
+  for = "/api/*"
+  [headers.values]
+    Cache-Control = "no-store, no-cache, must-revalidate, private"
