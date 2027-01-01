@@ -3,9 +3,11 @@ import { T } from './data/i18n';
 import { DEFAULT_SETTINGS, fetchStoreData } from './lib/api';
 import StorefrontPage from './pages/StorefrontPage';
 import AdminPage from './pages/AdminPage';
+import BrandLogo from './components/BrandLogo';
 
 const LS_LANG = 'san_lang';
 const LS_CART = 'san_cart_v1';
+const LS_LOGO_CACHE = 'san_cached_logo_url';
 
 function isAdminPath() {
   return window.location.pathname.replace(/\/+$/, '').startsWith('/admin');
@@ -21,7 +23,14 @@ export default function App() {
   const [companies, setCompanies] = useState([]);
   const [categories, setCategories] = useState([]);
   const [brands, setBrands] = useState([]);
-  const [settings, setSettings] = useState(DEFAULT_SETTINGS);
+  const [settings, setSettings] = useState(() => {
+    try {
+      const cachedLogo = localStorage.getItem(LS_LOGO_CACHE) || '';
+      return cachedLogo ? { ...DEFAULT_SETTINGS, logo_url: cachedLogo } : DEFAULT_SETTINGS;
+    } catch {
+      return DEFAULT_SETTINGS;
+    }
+  });
   const [mode, setMode] = useState('local');
   const [loading, setLoading] = useState(true);
   const [cart, setCart] = useState(() => {
@@ -143,6 +152,15 @@ export default function App() {
       setBrands(data.brands || []);
       setSettings(data.settings);
       setMode(data.mode);
+      try {
+        if (data.settings?.logo_url) {
+          localStorage.setItem(LS_LOGO_CACHE, data.settings.logo_url);
+        } else {
+          localStorage.removeItem(LS_LOGO_CACHE);
+        }
+      } catch {
+        // ignore storage quota errors
+      }
     } finally {
       setLoading(false);
     }
@@ -184,8 +202,13 @@ export default function App() {
 
   if (loading) {
     return (
-      <div style={{ minHeight: '100vh', display: 'flex', alignItems: 'center', justifyContent: 'center', background: '#fbfaf7', color: '#197b9c', fontWeight: 700 }}>
-        Loading Sadguru Aarogyaa Niilayam — BEST FOOD @ LOW PRICES...
+      <div className="splash-loader" role="status" aria-label="Loading">
+        <div className="splash-ring-wrap">
+          <div className="splash-ring" aria-hidden="true" />
+          <div className="splash-logo">
+            <BrandLogo size={76} logoUrl={settings.logo_url} />
+          </div>
+        </div>
       </div>
     );
   }
