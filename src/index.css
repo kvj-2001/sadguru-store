@@ -1481,6 +1481,44 @@ a {
   box-shadow: 0 0 0 3px rgba(25, 123, 156, 0.12);
 }
 
+.password-field {
+  position: relative;
+  display: flex;
+  align-items: center;
+  width: 100%;
+}
+
+.password-input {
+  padding-right: 44px;
+}
+
+.password-toggle-btn {
+  position: absolute;
+  right: 6px;
+  top: 50%;
+  transform: translateY(-50%);
+  width: 34px;
+  height: 34px;
+  border: none;
+  border-radius: 8px;
+  background: transparent;
+  color: var(--text-muted);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  transition: background var(--transition), color var(--transition);
+}
+
+.password-toggle-btn:hover {
+  background: var(--surface-alt);
+  color: var(--teal-dark);
+}
+
+.password-toggle-btn:focus-visible {
+  outline: 2px solid var(--teal);
+  outline-offset: 1px;
+}
+
 .checkbox-row {
   display: flex;
   flex-wrap: wrap;

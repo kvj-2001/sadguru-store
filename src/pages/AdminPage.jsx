@@ -30,6 +30,7 @@ import AdminBrandModal from '../components/AdminBrandModal';
 import AdminContentTab from '../components/AdminContentTab';
 import AdminSlideshowTab from '../components/AdminSlideshowTab';
 import AdminProfileTab from '../components/AdminProfileTab';
+import PasswordInput from '../components/PasswordInput';
 import { getCategoryLabel, CATEGORY_IMAGES } from '../data/i18n';
 import {
   checkAdminSession,
@@ -589,11 +590,10 @@ export default function AdminPage({
 
               <div className="form-field" style={{ marginBottom: 12 }}>
                 <label>{t.newPasswordLabel}</label>
-                <input
-                  className="input"
-                  type="password"
+                <PasswordInput
                   required
                   minLength={6}
+                  autoComplete="new-password"
                   value={loginPass}
                   onChange={(e) => setLoginPass(e.target.value)}
                   placeholder="••••••••"
@@ -602,11 +602,10 @@ export default function AdminPage({
 
               <div className="form-field" style={{ marginBottom: 18 }}>
                 <label>{t.confirmPasswordLabel}</label>
-                <input
-                  className="input"
-                  type="password"
+                <PasswordInput
                   required
                   minLength={6}
+                  autoComplete="new-password"
                   value={setupConfirm}
                   onChange={(e) => setSetupConfirm(e.target.value)}
                   placeholder="••••••••"
@@ -649,10 +648,9 @@ export default function AdminPage({
 
               <div className="form-field" style={{ marginBottom: 18 }}>
                 <label>{t.passwordLabel}</label>
-                <input
-                  className="input"
-                  type="password"
+                <PasswordInput
                   required
+                  autoComplete="current-password"
                   value={loginPass}
                   onChange={(e) => setLoginPass(e.target.value)}
                   placeholder="••••••••"

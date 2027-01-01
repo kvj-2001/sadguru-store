@@ -1,5 +1,6 @@
 import React, { useEffect, useState } from 'react';
 import { User, KeyRound, ShieldCheck, UserPlus, Trash2, Save, RefreshCw } from 'lucide-react';
+import PasswordInput from './PasswordInput';
 import {
   fetchAdminProfile,
   updateAdminProfile,
@@ -217,9 +218,7 @@ export default function AdminProfileTab({ mode, user, onUserUpdated, t, showToas
           <div style={{ display: 'flex', flexDirection: 'column', gap: 12 }}>
             <div className="form-field">
               <label>{t.currentPasswordLabel}</label>
-              <input
-                className="input"
-                type="password"
+              <PasswordInput
                 required
                 value={currentPassword}
                 onChange={(e) => setCurrentPassword(e.target.value)}
@@ -229,9 +228,7 @@ export default function AdminProfileTab({ mode, user, onUserUpdated, t, showToas
             </div>
             <div className="form-field">
               <label>{t.newPasswordLabel}</label>
-              <input
-                className="input"
-                type="password"
+              <PasswordInput
                 required
                 minLength={6}
                 value={newPassword}
@@ -242,9 +239,7 @@ export default function AdminProfileTab({ mode, user, onUserUpdated, t, showToas
             </div>
             <div className="form-field">
               <label>{t.confirmPasswordLabel}</label>
-              <input
-                className="input"
-                type="password"
+              <PasswordInput
                 required
                 minLength={6}
                 value={confirmPassword}
@@ -306,7 +301,13 @@ export default function AdminProfileTab({ mode, user, onUserUpdated, t, showToas
                 </div>
                 <div className="form-field full">
                   <label>{t.newPasswordLabel} *</label>
-                  <input className="input" type="password" required minLength={6} value={newAdmin.password} onChange={(e) => setNewAdmin({ ...newAdmin, password: e.target.value })} />
+                  <PasswordInput
+                    required
+                    minLength={6}
+                    autoComplete="new-password"
+                    value={newAdmin.password}
+                    onChange={(e) => setNewAdmin({ ...newAdmin, password: e.target.value })}
+                  />
                 </div>
               </div>
               <div style={{ display: 'flex', gap: 8, marginTop: 12 }}>
@@ -327,12 +328,11 @@ export default function AdminProfileTab({ mode, user, onUserUpdated, t, showToas
             >
               <div className="form-field" style={{ flex: 1, minWidth: 220 }}>
                 <label>New password for <strong>{resetTarget.username}</strong></label>
-                <input
-                  className="input"
-                  type="password"
+                <PasswordInput
                   required
                   minLength={6}
                   autoFocus
+                  autoComplete="new-password"
                   value={resetPass}
                   onChange={(e) => setResetPass(e.target.value)}
                   placeholder="Min 6 characters"
