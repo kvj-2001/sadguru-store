@@ -205,6 +205,18 @@ export async function handleHealth() {
       },
     };
   }
+  if (/[?&]password=/i.test(rawUrl)) {
+    return {
+      status: 500,
+      body: {
+        ok: false,
+        mode: 'neon',
+        databaseConnected: false,
+        code: 'URL_AUTH_FORMAT',
+        error: 'DATABASE_URL has ?user=&password= query params. Use standard format: postgresql://USER:PASSWORD@HOST/neondb?sslmode=require',
+      },
+    };
+  }
   try {
     const sql = getSql();
     const rows = await sql`SELECT COUNT(*)::int AS count FROM products`;
@@ -213,8 +225,14 @@ export async function handleHealth() {
       body: { ok: true, mode: 'neon', databaseConnected: true, productCount: rows[0]?.count ?? 0 },
     };
   } catch (err) {
+    console.error('[health] DB error:', err?.code || '', err?.message || err);
     const pgCode = err?.code || '';
     const msg = String(err?.message || '').toLowerCase();
+    const redactedMsg = String(err?.message || '')
+      .replace(/postgres(ql)?:\/\/\S+/gi, '[redacted-url]')
+      .replace(/password=[^\s&]+/gi, 'password=[redacted]')
+      .replace(/npg_[a-zA-Z0-9]+/g, '[redacted]')
+      .slice(0, 220);
     let code = 'DB_ERROR';
     let hint = 'Check Vercel DATABASE_URL (pooled postgresql:// string) and ensure db/neon_setup.sql was run in Neon SQL Editor.';
     if (pgCode === '42P01' || (msg.includes('relation') && msg.includes('does not exist'))) {
@@ -232,7 +250,7 @@ export async function handleHealth() {
     }
     return {
       status: 500,
-      body: { ok: false, mode: 'neon', databaseConnected: false, code, error: hint },
+      body: { ok: false, mode: 'neon', databaseConnected: false, code, pgCode: pgCode || undefined, error: hint, detail: redactedMsg || undefined },
     };
   }
 }
