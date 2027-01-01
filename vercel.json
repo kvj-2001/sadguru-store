@@ -3,11 +3,7 @@
   "outputDirectory": "dist",
   "framework": "vite",
   "rewrites": [
-    { "source": "/api/products/:id", "destination": "/api/products?id=:id" },
-    { "source": "/api/companies/:id", "destination": "/api/companies?id=:id" },
-    { "source": "/api/categories/:id", "destination": "/api/categories?id=:id" },
-    { "source": "/api/brands/:id", "destination": "/api/brands?id=:id" },
-    { "source": "/api/auth/profile/:id", "destination": "/api/auth/profile?id=:id" },
+    { "source": "/api/:path*", "destination": "/api/index?__path=:path*" },
     { "source": "/((?!api/).*)", "destination": "/index.html" }
   ],
   "headers": [
